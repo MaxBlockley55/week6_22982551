@@ -6,13 +6,21 @@ library(purrr)
 library(readr)
 
 
-page <- read_html("https://www.trustpilot.com/review/ubereats.com")
+
 
 ################################################################################
 
 extract_rating <- function(rating_text) {
   as.integer(sub(".*?(\\d) out of 5.*", "\\1", rating_text))
 }
+
+all_reviews <- tibble()
+
+for (i in 1:5){
+  url <- paste0("https://www.trustpilot.com/review/ubereats.com?page=", i)
+  page <- read_html(url)
+  
+  
 
 
 timedates <- page %>%
@@ -32,4 +40,9 @@ reviews <- tibble(
   time_date = timedates, 
   rating = ratings
 )
+
+all_reviews <- bind_rows(all_reviews, reviews)
+}
+
+all_reviews
 
